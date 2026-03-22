@@ -1,0 +1,9 @@
+
+> trade-app-frontend-demo@0.0.0 dev C:\Users\jiaza\Desktop\homework\software project\project\trade-app-front
+> vite "--host" "127.0.0.1"
+
+
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m1098[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
+ ELIFECYCLE  Command failed with exit code 4294967295.
