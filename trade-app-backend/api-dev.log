@@ -1,0 +1,4 @@
+{"timestamp":"2026-03-22T11:53:59.3453919Z","level":"INFO","message":"application starting","fields":{"app_env":"local","http_addr":":8080","postgres_db":"trade_app","postgres_host":"localhost"}}
+{"timestamp":"2026-03-22T11:54:13.4396398Z","level":"INFO","message":"http request completed","fields":{"duration_ms":0,"method":"GET","path":"/healthz","request_id":"7297bb9ee633f156684ca4e7","status_code":200}}
+{"timestamp":"2026-03-22T11:54:21.6304968Z","level":"INFO","message":"http request completed","fields":{"duration_ms":0,"method":"GET","path":"/healthz","request_id":"1b111a5bb05abe37536acdb7","status_code":200}}
+{"timestamp":"2026-03-22T11:54:56.8696247Z","level":"INFO","message":"http request completed","fields":{"duration_ms":8,"method":"GET","path":"/api/v1/categories","request_id":"41307b21a147ee3f4842561f","status_code":200}}

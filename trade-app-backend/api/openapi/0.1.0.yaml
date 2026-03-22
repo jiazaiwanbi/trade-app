@@ -1,0 +1,1038 @@
+﻿openapi: 3.0.3
+info:
+  title: trade-app-backend API
+  version: 0.1.0
+  description: >-
+    璇捐绮剧畝鐗堜簩鎵嬩氦鏄撳钩鍙板悗绔?API锛岃鐩栬璇併€佺敤鎴疯祫鏂欍€佸垎绫汇€佸晢鍝佷笌鏈€灏忚鍗曢棴鐜€?
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Liveness health check
+      responses:
+        '200':
+          description: OK
+  /readyz:
+    get:
+      summary: Readiness health check
+      responses:
+        '200':
+          description: Ready
+  /api/v1/auth/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthEnvelope'
+  /api/v1/auth/login:
+    post:
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthEnvelope'
+  /api/v1/users/me:
+    get:
+      summary: Get current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserEnvelope'
+    patch:
+      summary: Update current user profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMeRequest'
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserEnvelope'
+  /api/v1/categories:
+    get:
+      summary: List categories
+      responses:
+        '200':
+          description: Category list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriesEnvelope'
+  /api/v1/listings:
+    get:
+      summary: List published listings
+      parameters:
+        - in: query
+          name: keyword
+          schema:
+            type: string
+        - in: query
+          name: category_id
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: page_size
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Listing page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingsPageEnvelope'
+    post:
+      summary: Create listing
+      description: When `publish=true`, the listing enters `pending_review` and must be approved by an admin before it becomes `published`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateListingRequest'
+      responses:
+        '200':
+          description: Created listing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingEnvelope'
+  /api/v1/listings/{id}:
+    get:
+      summary: Get listing detail
+      parameters:
+        - $ref: '#/components/parameters/ListingID'
+      responses:
+        '200':
+          description: Listing detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingEnvelope'
+    patch:
+      summary: Update listing
+      description: Seller can edit listing fields and request publish again by setting `status=published`, which submits it for admin review.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateListingRequest'
+      responses:
+        '200':
+          description: Updated listing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingEnvelope'
+  /api/v1/users/me/listings:
+    get:
+      summary: List current user's listings
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: page_size
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: My listings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingsPageEnvelope'
+  /api/v1/orders:
+    post:
+      summary: Create order
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '200':
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderEnvelope'
+  /api/v1/orders/{id}/cancel:
+    post:
+      summary: Cancel order
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrderID'
+      responses:
+        '200':
+          description: Cancelled order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderEnvelope'
+  /api/v1/orders/{id}/pay:
+    post:
+      summary: Simulate payment
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrderID'
+      responses:
+        '200':
+          description: Paid order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderEnvelope'
+  /api/v1/orders/{id}/ship:
+    post:
+      summary: Seller ships order
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrderID'
+      responses:
+        '200':
+          description: Shipped order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderEnvelope'
+  /api/v1/orders/{id}/receive:
+    post:
+      summary: Buyer confirms receive
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrderID'
+      responses:
+        '200':
+          description: Completed order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderEnvelope'
+  /api/v1/users/me/orders:
+    get:
+      summary: List current user's orders
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: page_size
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: My orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdersPageEnvelope'
+  /api/v1/orders/{id}/disputes:
+    post:
+      summary: Open a dispute for an order
+      description: Buyer can open a dispute after the order is completed.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrderID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDisputeRequest'
+      responses:
+        '200':
+          description: Dispute created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeEnvelope'
+  /api/v1/disputes/{id}:
+    get:
+      summary: Get dispute detail
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DisputeID'
+      responses:
+        '200':
+          description: Dispute detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeEnvelope'
+  /api/v1/disputes/{id}/messages:
+    post:
+      summary: Append a dispute message
+      description: Buyer and seller can continue adding messages to the dispute timeline.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DisputeID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddDisputeMessageRequest'
+      responses:
+        '200':
+          description: Dispute message created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeMessageEnvelope'
+  /api/v1/users/me/disputes:
+    get:
+      summary: List current user's disputes
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: page_size
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: My disputes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputesPageEnvelope'
+  /api/v1/admin/users:
+    get:
+      summary: List all users
+      description: Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: page_size
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: User page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsersPageEnvelope'
+  /api/v1/admin/users/{id}:
+    get:
+      summary: Get user detail
+      description: Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserID'
+      responses:
+        '200':
+          description: User detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserEnvelope'
+    patch:
+      summary: Update user status
+      description: Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - active
+                    - disabled
+      responses:
+        '200':
+          description: Updated user detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserEnvelope'
+  /api/v1/admin/listings:
+    get:
+      summary: List all listings
+      description: Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: page_size
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Listing page for admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingsPageEnvelope'
+  /api/v1/admin/listings/{id}/approve:
+    post:
+      summary: Approve a pending listing
+      description: Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingID'
+      responses:
+        '200':
+          description: Approved listing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingEnvelope'
+  /api/v1/admin/listings/{id}/reject:
+    post:
+      summary: Reject a pending listing
+      description: Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ListingID'
+      responses:
+        '200':
+          description: Rejected listing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingEnvelope'
+  /api/v1/admin/disputes:
+    get:
+      summary: List all disputes
+      description: Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: page_size
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Dispute page for admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputesPageEnvelope'
+  /api/v1/admin/disputes/{id}/resolve:
+    post:
+      summary: Resolve a dispute
+      description: Admin only. Buyer winner supports direct refund or return and refund. Seller winner supports invalid dispute.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DisputeID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveDisputeRequest'
+      responses:
+        '200':
+          description: Resolved dispute
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeEnvelope'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ListingID:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+        format: int64
+    OrderID:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+        format: int64
+    UserID:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+        format: int64
+    DisputeID:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+        format: int64
+  schemas:
+    SuccessMeta:
+      type: object
+      properties:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+        - nickname
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        nickname:
+          type: string
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    UpdateMeRequest:
+      type: object
+      properties:
+        nickname:
+          type: string
+        bio:
+          type: string
+    UpdateAdminUserRequest:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - active
+            - disabled
+    CreateListingRequest:
+      type: object
+      required:
+        - title
+        - description
+        - price_cents
+      properties:
+        category_id:
+          type: integer
+          format: int64
+          nullable: true
+        title:
+          type: string
+        description:
+          type: string
+        price_cents:
+          type: integer
+          format: int64
+        image_urls:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            format: uri
+        publish:
+          type: boolean
+    UpdateListingRequest:
+      type: object
+      properties:
+        category_id:
+          type: integer
+          format: int64
+          nullable: true
+        title:
+          type: string
+        description:
+          type: string
+        price_cents:
+          type: integer
+          format: int64
+        image_urls:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            format: uri
+        status:
+          type: string
+          enum:
+            - published
+            - archived
+    CreateOrderRequest:
+      type: object
+      required:
+        - listing_id
+      properties:
+        listing_id:
+          type: integer
+          format: int64
+    CreateDisputeRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+    AddDisputeMessageRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+    ResolveDisputeRequest:
+      type: object
+      required:
+        - winner
+        - resolution
+      properties:
+        winner:
+          type: string
+          enum:
+            - buyer
+            - seller
+        resolution:
+          type: string
+          enum:
+            - direct_refund
+            - return_and_refund
+            - invalid
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        email:
+          type: string
+        nickname:
+          type: string
+        bio:
+          type: string
+        role:
+          type: string
+          enum:
+            - user
+            - admin
+        status:
+          type: string
+          enum:
+            - active
+            - disabled
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    AuthData:
+      type: object
+      properties:
+        access_token:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+    Listing:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        seller_id:
+          type: integer
+          format: int64
+        category_id:
+          type: integer
+          format: int64
+          nullable: true
+        title:
+          type: string
+        description:
+          type: string
+        price_cents:
+          type: integer
+          format: int64
+        image_urls:
+          type: array
+          items:
+            type: string
+            format: uri
+        status:
+          type: string
+          enum:
+            - draft
+            - pending_review
+            - published
+            - reserved
+            - sold
+            - archived
+            - rejected
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        listing_id:
+          type: integer
+          format: int64
+        buyer_id:
+          type: integer
+          format: int64
+        seller_id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+            - pending_payment
+            - pending_shipment
+            - shipped
+            - completed
+            - cancelled
+            - disputed
+            - refunded
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    DisputeMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        dispute_id:
+          type: integer
+          format: int64
+        sender_id:
+          type: integer
+          format: int64
+        sender_role:
+          type: string
+          enum:
+            - buyer
+            - seller
+            - admin
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    Dispute:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        order_id:
+          type: integer
+          format: int64
+        buyer_id:
+          type: integer
+          format: int64
+        seller_id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+            - open
+            - resolved
+        winner:
+          type: string
+          nullable: true
+          enum:
+            - buyer
+            - seller
+        resolution:
+          type: string
+          nullable: true
+          enum:
+            - direct_refund
+            - return_and_refund
+            - invalid
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisputeMessage'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolved_by:
+          type: integer
+          format: int64
+          nullable: true
+    AuthEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/AuthData'
+    UserEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/User'
+    ListingEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Listing'
+    OrderEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Order'
+    DisputeEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Dispute'
+    DisputeMessageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/DisputeMessage'
+    CategoriesEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Category'
+    ListingsPage:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Listing'
+    OrdersPage:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+    UsersPage:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    DisputesPage:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dispute'
+    ListingsPageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/ListingsPage'
+    OrdersPageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/OrdersPage'
+    UsersPageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/UsersPage'
+    DisputesPageEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/DisputesPage'
+
